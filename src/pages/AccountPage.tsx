@@ -3,7 +3,7 @@ import { useAuth } from '../hooks/useAuth'
 import { Button } from '../components/ui/Button'
 
 export function AccountPage() {
-  const { user, loading, signOut, isConfigured, isAdmin } = useAuth()
+  const { user, loading, signOut, backendOnline, isAdmin } = useAuth()
 
   if (loading) {
     return (
@@ -52,7 +52,7 @@ export function AccountPage() {
               Auth mode
             </dt>
             <dd className="mt-2 font-medium">
-              {isConfigured ? 'Supabase' : 'Local demo (this browser)'}
+              {backendOnline ? 'Supabase' : 'Local (this browser)'}
             </dd>
           </div>
         </dl>

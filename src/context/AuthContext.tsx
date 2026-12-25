@@ -8,10 +8,14 @@ import {
 } from 'react'
 import {
   getOAuthRedirectTo,
+  isNetworkFailure,
   isSupabaseConfigured,
+  markRemoteBackendDown,
+  probeRemoteBackend,
   supabase,
 } from '../lib/supabase'
 import {
+  ensureAdminAccount,
   getLocalSession,
   localSignIn,
   localSignOut,
@@ -25,6 +29,7 @@ interface AuthContextValue {
   user: AuthUser | null
   loading: boolean
   isConfigured: boolean
+  backendOnline: boolean
   isAdmin: boolean
   signUpWithEmail: (input: {
     fullName: string
@@ -77,13 +82,22 @@ function mapSupabaseUser(user: {
   }
 }
 
+function finishLocalSignIn(result: AuthResult & { user?: AuthUser }): AuthResult {
+  return { ok: result.ok, message: result.message }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const [backendOnline, setBackendOnline] = useState(isSupabaseConfigured)
 
   const applyAdminFlag = useCallback(async (base: AuthUser | null) => {
-    if (!base || !supabase) {
-      setUser(base)
+    if (!base) {
+      setUser(null)
+      return
+    }
+    if (!supabase || !(await probeRemoteBackend())) {
+      setUser({ ...base, isAdmin: Boolean(base.isAdmin) })
       return
     }
     try {
@@ -104,28 +118,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let unsubscribe: (() => void) | undefined
 
     async function init() {
-      if (supabase) {
-        const { data } = await supabase.auth.getSession()
-        if (!mounted) return
-        const mapped = data.session?.user
-          ? mapSupabaseUser(data.session.user)
-          : null
-        await applyAdminFlag(mapped)
+      ensureAdminAccount()
+      const remote = supabase ? await probeRemoteBackend() : false
+      if (!mounted) return
+      setBackendOnline(remote)
 
-        const {
-          data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
-          const next = session?.user ? mapSupabaseUser(session.user) : null
-          void applyAdminFlag(next)
-        })
-        unsubscribe = () => subscription.unsubscribe()
-        setLoading(false)
-        return
+      if (remote && supabase) {
+        try {
+          const { data } = await supabase.auth.getSession()
+          if (!mounted) return
+          const mapped = data.session?.user
+            ? mapSupabaseUser(data.session.user)
+            : null
+          await applyAdminFlag(mapped)
+
+          const {
+            data: { subscription },
+          } = supabase.auth.onAuthStateChange((_event, session) => {
+            const next = session?.user ? mapSupabaseUser(session.user) : null
+            void applyAdminFlag(next)
+          })
+          unsubscribe = () => subscription.unsubscribe()
+          setLoading(false)
+          return
+        } catch {
+          markRemoteBackendDown()
+          setBackendOnline(false)
+        }
       }
 
       const local = getLocalSession()
-      // Ensure older local sessions also get admin for product management
-      setUser(local ? { ...local, isAdmin: true } : null)
+      setUser(local)
       setLoading(false)
     }
 
@@ -139,30 +162,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUpWithEmail = useCallback(
     async (input: { fullName: string; email: string; password: string }) => {
-      if (supabase) {
-        const { data, error } = await supabase.auth.signUp({
-          email: input.email.trim(),
-          password: input.password,
-          options: {
-            data: { full_name: input.fullName.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback`,
-          },
-        })
-        if (error) return { ok: false, message: error.message }
-        void notifyAdminAuthEvent({
-          event: 'signup',
-          email: input.email,
-          fullName: input.fullName,
-          provider: 'email',
-        })
-        if (data.user && !data.session) {
-          return {
-            ok: true,
-            message:
-              'Account created. Check your email to confirm, then sign in.',
+      const remote = supabase ? await probeRemoteBackend() : false
+      if (remote && supabase) {
+        try {
+          const { data, error } = await supabase.auth.signUp({
+            email: input.email.trim(),
+            password: input.password,
+            options: {
+              data: { full_name: input.fullName.trim() },
+              emailRedirectTo: `${window.location.origin}/auth/callback`,
+            },
+          })
+          if (error) {
+            if (!isNetworkFailure(error.message)) {
+              return { ok: false, message: error.message }
+            }
+            markRemoteBackendDown()
+            setBackendOnline(false)
+          } else {
+            void notifyAdminAuthEvent({
+              event: 'signup',
+              email: input.email,
+              fullName: input.fullName,
+              provider: 'email',
+            })
+            if (data.user && !data.session) {
+              return {
+                ok: true,
+                message:
+                  'Account created. Check your email to confirm, then sign in.',
+              }
+            }
+            return { ok: true, message: 'Account created. You are signed in.' }
           }
+        } catch (error) {
+          if (!isNetworkFailure(error)) {
+            return {
+              ok: false,
+              message:
+                error instanceof Error ? error.message : 'Could not create account.',
+            }
+          }
+          markRemoteBackendDown()
+          setBackendOnline(false)
         }
-        return { ok: true, message: 'Account created. You are signed in.' }
       }
 
       const result = localSignUp(input)
@@ -182,22 +225,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = useCallback(
     async (input: { email: string; password: string }) => {
-      if (supabase) {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: input.email.trim(),
-          password: input.password,
-        })
-        if (error) return { ok: false, message: error.message }
-        void notifyAdminAuthEvent({
-          event: 'login',
-          email: data.user?.email || input.email,
-          fullName:
-            typeof data.user?.user_metadata?.full_name === 'string'
-              ? data.user.user_metadata.full_name
-              : undefined,
-          provider: 'email',
-        })
-        return { ok: true, message: 'Signed in successfully.' }
+      const remote = supabase ? await probeRemoteBackend() : false
+      if (remote && supabase) {
+        try {
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email: input.email.trim(),
+            password: input.password,
+          })
+          if (error) {
+            if (!isNetworkFailure(error.message)) {
+              return { ok: false, message: error.message }
+            }
+            markRemoteBackendDown()
+            setBackendOnline(false)
+          } else {
+            void notifyAdminAuthEvent({
+              event: 'login',
+              email: data.user?.email || input.email,
+              fullName:
+                typeof data.user?.user_metadata?.full_name === 'string'
+                  ? data.user.user_metadata.full_name
+                  : undefined,
+              provider: 'email',
+            })
+            return { ok: true, message: 'Signed in successfully.' }
+          }
+        } catch (error) {
+          if (!isNetworkFailure(error)) {
+            return {
+              ok: false,
+              message:
+                error instanceof Error ? error.message : 'Could not sign in.',
+            }
+          }
+          markRemoteBackendDown()
+          setBackendOnline(false)
+        }
       }
 
       const result = localSignIn(input)
@@ -210,37 +273,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           provider: 'email',
         })
       }
-      return { ok: result.ok, message: result.message }
+      return finishLocalSignIn(result)
     },
     [],
   )
 
   const signInWithGoogle = useCallback(async () => {
-    if (!supabase) {
+    const remote = supabase ? await probeRemoteBackend() : false
+    if (!remote || !supabase) {
       return {
         ok: false,
         message:
-          'Google sign-in needs Supabase. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to a .env file, enable Google in Supabase Auth, then restart the server.',
+          'Google sign-in is unavailable right now. Use the store admin email and password to open Admin.',
       }
     }
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: getOAuthRedirectTo(),
-      },
-    })
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: getOAuthRedirectTo(),
+        },
+      })
 
-    if (error) return { ok: false, message: error.message }
-    return { ok: true, message: 'Redirecting to Google…' }
+      if (error) return { ok: false, message: error.message }
+      return { ok: true, message: 'Redirecting to Google…' }
+    } catch (error) {
+      markRemoteBackendDown()
+      setBackendOnline(false)
+      return {
+        ok: false,
+        message: isNetworkFailure(error)
+          ? 'Google sign-in is unavailable right now. Use email and password instead.'
+          : error instanceof Error
+            ? error.message
+            : 'Google sign-in failed.',
+      }
+    }
   }, [])
 
   const signOut = useCallback(async () => {
-    if (supabase) {
-      await supabase.auth.signOut()
-    } else {
-      localSignOut()
+    if (supabase && (await probeRemoteBackend())) {
+      try {
+        await supabase.auth.signOut()
+      } catch {
+        markRemoteBackendDown()
+        setBackendOnline(false)
+      }
     }
+    localSignOut()
     setUser(null)
   }, [])
 
@@ -249,6 +330,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isConfigured: isSupabaseConfigured,
+      backendOnline,
       isAdmin: Boolean(user?.isAdmin),
       signUpWithEmail,
       signInWithEmail,
@@ -259,6 +341,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       user,
       loading,
+      backendOnline,
       signUpWithEmail,
       signInWithEmail,
       signInWithGoogle,

@@ -39,14 +39,20 @@ export function LoginPage() {
     if (Object.keys(next).length > 0) return
 
     setSubmitting(true)
-    const result = await signInWithEmail({ email, password })
-    setSubmitting(false)
-
-    if (!result.ok) {
-      setFormError(result.message)
-      return
+    try {
+      const result = await signInWithEmail({ email, password })
+      if (!result.ok) {
+        setFormError(result.message)
+        return
+      }
+      navigate(from, { replace: true })
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : 'Could not sign in. Try again.',
+      )
+    } finally {
+      setSubmitting(false)
     }
-    navigate(from, { replace: true })
   }
 
   async function handleGoogle() {

@@ -49,7 +49,18 @@ export function SignupPage() {
     if (Object.keys(next).length > 0) return
 
     setSubmitting(true)
-    const result = await signUpWithEmail({ fullName, email, password })
+    let result
+    try {
+      result = await signUpWithEmail({ fullName, email, password })
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'Could not create the account. Try again.',
+      )
+      setSubmitting(false)
+      return
+    }
     setSubmitting(false)
 
     if (!result.ok) {

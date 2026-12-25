@@ -1,5 +1,11 @@
 import { prepareImageForUpload } from '../lib/imageUpload'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import {
+  isNetworkFailure,
+  isSupabaseConfigured,
+  markRemoteBackendDown,
+  probeRemoteBackend,
+  supabase,
+} from '../lib/supabase'
 import type {
   Audience,
   Product,
@@ -59,56 +65,113 @@ function requireClient() {
   return supabase
 }
 
+async function remoteAdminReady() {
+  if (!isSupabaseConfigured || !supabase) return false
+  return probeRemoteBackend()
+}
+
+function localAdminProducts(): Product[] {
+  const hidden = new Set(listHiddenProductIds())
+  const local = listLocalProducts().filter((p) => !hidden.has(p.id))
+  const localIds = new Set(local.map((p) => p.id))
+  const localSlugs = new Set(local.map((p) => p.slug))
+  const demos = demoProducts.filter(
+    (p) =>
+      !hidden.has(p.id) && !localIds.has(p.id) && !localSlugs.has(p.slug),
+  )
+  return [...local, ...demos]
+}
+
+function localProductInput(input: AdminProductInput) {
+  return {
+    ...input,
+    gallery: input.gallery,
+    imageUrls:
+      input.gallery.length > 0
+        ? input.gallery.map((g) => g.url)
+        : input.imageUrls,
+  }
+}
+
 export async function fetchAdminProfile(userId: string): Promise<boolean> {
-  if (!supabase) return false
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('is_admin')
-    .eq('id', userId)
-    .maybeSingle()
-  if (error) {
-    console.warn('[admin] profile:', error.message)
+  if (!supabase || !(await remoteAdminReady())) return false
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('is_admin')
+      .eq('id', userId)
+      .maybeSingle()
+    if (error) {
+      if (isNetworkFailure(error.message)) markRemoteBackendDown()
+      console.warn('[admin] profile:', error.message)
+      return false
+    }
+    return Boolean(data?.is_admin)
+  } catch (error) {
+    if (isNetworkFailure(error)) markRemoteBackendDown()
     return false
   }
-  return Boolean(data?.is_admin)
 }
 
 export async function fetchAdminProducts(): Promise<Product[]> {
-  if (!isSupabaseConfigured || !supabase) {
-    const hidden = new Set(listHiddenProductIds())
-    const local = listLocalProducts().filter((p) => !hidden.has(p.id))
-    const localIds = new Set(local.map((p) => p.id))
-    const localSlugs = new Set(local.map((p) => p.slug))
-    const demos = demoProducts.filter(
-      (p) =>
-        !hidden.has(p.id) && !localIds.has(p.id) && !localSlugs.has(p.slug),
-    )
-    return [...local, ...demos]
+  if (!(await remoteAdminReady())) {
+    return localAdminProducts()
   }
 
-  const client = requireClient()
-  const { data, error } = await client
-    .from('products')
-    .select(`*, product_images (*), product_variants (*)`)
-    .order('created_at', { ascending: false })
+  try {
+    const client = requireClient()
+    const { data, error } = await client
+      .from('products')
+      .select(`*, product_images (*), product_variants (*)`)
+      .order('created_at', { ascending: false })
 
-  if (error) throw new Error(error.message)
-  return ((data ?? []) as DbProduct[]).map(mapProduct)
+    if (error) {
+      if (isNetworkFailure(error.message)) {
+        markRemoteBackendDown()
+        return localAdminProducts()
+      }
+      throw new Error(error.message)
+    }
+    return ((data ?? []) as DbProduct[]).map(mapProduct)
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      markRemoteBackendDown()
+      return localAdminProducts()
+    }
+    throw error
+  }
 }
 
 export async function fetchAdminOrders(): Promise<DbOrder[]> {
-  if (!isSupabaseConfigured || !supabase) return []
-  const client = requireClient()
-  const { data, error } = await client
-    .from('orders')
-    .select('*')
-    .order('created_at', { ascending: false })
+  if (!(await remoteAdminReady())) return []
+  try {
+    const client = requireClient()
+    const { data, error } = await client
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
 
-  if (error) throw new Error(error.message)
-  return (data ?? []) as DbOrder[]
+    if (error) {
+      if (isNetworkFailure(error.message)) {
+        markRemoteBackendDown()
+        return []
+      }
+      throw new Error(error.message)
+    }
+    return (data ?? []) as DbOrder[]
+  } catch (error) {
+    if (isNetworkFailure(error)) {
+      markRemoteBackendDown()
+      return []
+    }
+    throw error
+  }
 }
 
 export async function updateOrderStatus(orderId: string, status: string) {
+  if (!(await remoteAdminReady())) {
+    throw new Error('Orders can be updated when the store backend is online.')
+  }
   const client = requireClient()
   const { error } = await client
     .from('orders')
@@ -181,15 +244,8 @@ async function syncImages(
 }
 
 export async function createProduct(input: AdminProductInput): Promise<string> {
-  if (!isSupabaseConfigured || !supabase) {
-    return createLocalProduct({
-      ...input,
-      gallery: input.gallery,
-      imageUrls:
-        input.gallery.length > 0
-          ? input.gallery.map((g) => g.url)
-          : input.imageUrls,
-    })
+  if (!(await remoteAdminReady())) {
+    return createLocalProduct(localProductInput(input))
   }
 
   const client = requireClient()
@@ -226,15 +282,8 @@ export async function updateProduct(
   productId: string,
   input: AdminProductInput,
 ): Promise<void> {
-  if (!isSupabaseConfigured || !supabase) {
-    const localInput = {
-      ...input,
-      gallery: input.gallery,
-      imageUrls:
-        input.gallery.length > 0
-          ? input.gallery.map((g) => g.url)
-          : input.imageUrls,
-    }
+  if (!(await remoteAdminReady())) {
+    const localInput = localProductInput(input)
     const local = listLocalProducts()
     if (local.some((p) => p.id === productId)) {
       updateLocalProduct(productId, localInput)
@@ -276,7 +325,7 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(productId: string): Promise<void> {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!(await remoteAdminReady())) {
     const local = listLocalProducts()
     if (local.some((p) => p.id === productId)) {
       deleteLocalProduct(productId)
@@ -314,7 +363,7 @@ export async function uploadProductImage(file: File): Promise<{
 }> {
   const prepared = await prepareImageForUpload(file)
 
-  if (!isSupabaseConfigured || !supabase) {
+  if (!(await remoteAdminReady())) {
     const url = await fileToDataUrl(prepared)
     return { url, path: `local/${prepared.name}` }
   }
@@ -351,7 +400,7 @@ export async function uploadCategoryImage(file: File): Promise<{
 }> {
   const prepared = await prepareImageForUpload(file)
 
-  if (!isSupabaseConfigured || !supabase) {
+  if (!(await remoteAdminReady())) {
     const url = await fileToDataUrl(prepared)
     return { url, path: `local/categories/${prepared.name}` }
   }
@@ -391,7 +440,7 @@ export type AdminCategoryInput = {
 }
 
 export async function createCategory(input: AdminCategoryInput) {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!(await remoteAdminReady())) {
     createLocalCategory(input)
     return
   }
@@ -408,7 +457,7 @@ export async function createCategory(input: AdminCategoryInput) {
 }
 
 export async function updateCategory(input: AdminCategoryInput) {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!(await remoteAdminReady())) {
     updateLocalCategory(input)
     return
   }
@@ -430,7 +479,7 @@ export async function updateCategory(input: AdminCategoryInput) {
 }
 
 export async function deleteCategory(categoryId: string) {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!(await remoteAdminReady())) {
     hideLocalCategory(categoryId)
     return
   }

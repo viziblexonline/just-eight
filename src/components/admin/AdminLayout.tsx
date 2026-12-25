@@ -1,6 +1,5 @@
 import { NavLink, Outlet, Navigate, Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { isSupabaseConfigured } from '../../lib/supabase'
 
 const links = [
   { to: '/admin', label: 'Overview', end: true },
@@ -11,7 +10,7 @@ const links = [
 ]
 
 export function AdminLayout() {
-  const { user, loading, isAdmin, signOut } = useAuth()
+  const { user, loading, isAdmin, signOut, backendOnline } = useAuth()
 
   if (loading) {
     return (
@@ -25,7 +24,7 @@ export function AdminLayout() {
     return <Navigate to="/login" replace state={{ from: '/admin' }} />
   }
 
-  const localAdminMode = !isSupabaseConfigured && Boolean(user.isAdmin)
+  const localAdminMode = !backendOnline && Boolean(user.isAdmin)
   const canAccess = isAdmin || localAdminMode
 
   if (!canAccess) {
@@ -34,16 +33,16 @@ export function AdminLayout() {
         <h1 className="font-display text-3xl font-bold">Access denied</h1>
         <p className="mt-4 text-sm leading-relaxed text-mute">
           Signed in as {user.email}, but this account is not an admin.
-          {isSupabaseConfigured ? (
+          {backendOnline ? (
             <>
               {' '}
               In the Supabase SQL editor run:
             </>
           ) : (
-            <> Sign out and create/sign in to a local account to manage products.</>
+            <> Sign in with the store admin email to manage products.</>
           )}
         </p>
-        {isSupabaseConfigured ? (
+        {backendOnline ? (
           <pre className="mt-4 overflow-x-auto bg-mist p-4 text-xs">
 {`update public.profiles
 set is_admin = true
