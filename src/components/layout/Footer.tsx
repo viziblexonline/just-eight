@@ -2,16 +2,20 @@ import { Link } from 'react-router-dom'
 import { Logo } from '../brand/Logo'
 
 const shopLinks = [
-  { to: '/shop?audience=men', label: 'Men' },
-  { to: '/shop?audience=women', label: 'Women' },
-  { to: '/shop?audience=kids', label: 'Kids' },
-  { to: '/shop?sort=newest', label: 'New arrivals' },
+  { to: '/men', label: 'Men' },
+  { to: '/women', label: 'Women' },
+  { to: '/kids', label: 'Kids' },
+  { to: '/new-arrivals', label: 'New arrivals' },
+  { to: '/collections', label: 'Collections' },
+  { to: '/sale', label: 'Sale' },
   { to: '/shop', label: 'All products' },
 ]
 
 const helpLinks = [
   { to: '/shipping', label: 'Shipping' },
   { to: '/returns', label: 'Returns' },
+  { to: '/size-guide', label: 'Size guide' },
+  { to: '/track-order', label: 'Track order' },
   { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
   { to: '/wishlist', label: 'Wishlist' },

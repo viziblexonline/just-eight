@@ -6,6 +6,14 @@ export type ProductCategory =
   | 'jackets'
   | 'sportswear'
   | 'accessories'
+  | 'shirts'
+  | 'jeans'
+  | 'trousers'
+  | 'leggings'
+  | 'caps'
+  | 'belts'
+  | 'socks'
+  | 'night-suits'
 
 export type Audience = 'men' | 'women' | 'kids'
 
@@ -46,6 +54,8 @@ export interface Product {
   bestSeller?: boolean
   popularity: number
   createdAt: string
+  /** Optional product videos shown with the gallery */
+  videos?: string[]
   /** Demo catalog items — replace when live inventory is connected */
   isDemo: boolean
 }

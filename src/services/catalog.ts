@@ -2,8 +2,11 @@
  * Catalog service — Supabase when configured, demo data as fallback.
  * Never uses the service-role key.
  */
-import { products as demoProducts, getEffectivePrice } from '../data/products'
+import { getEffectivePrice } from '../data/products'
+import { driveProducts } from '../data/driveProducts'
 import { categories as demoCategories } from '../data/categories'
+
+const demoProducts = driveProducts
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import { matchesAudienceQuery, type ProductFilters } from '../lib/products'
 import type { Category, Product } from '../types'
@@ -86,7 +89,14 @@ export async function fetchProducts(): Promise<Product[]> {
     return mergeLocalCatalog(demoProducts)
   }
 
-  return mergeLocalCatalog((data as DbProduct[]).map(mapProduct))
+  const remote = (data as DbProduct[])
+    .map(mapProduct)
+    .filter((product) => !product.isDemo)
+  const remoteSlugs = new Set(remote.map((product) => product.slug))
+  return mergeLocalCatalog([
+    ...demoProducts.filter((product) => !remoteSlugs.has(product.slug)),
+    ...remote,
+  ])
 }
 
 export async function fetchProductBySlug(
@@ -95,7 +105,10 @@ export async function fetchProductBySlug(
   const local = getLocalProductBySlug(slug)
   if (local) return withAudience(local)
 
-  if (!supabase) return demoProducts.find((p) => p.slug === slug)
+  const drive = demoProducts.find((p) => p.slug === slug)
+  if (drive) return drive
+
+  if (!supabase) return undefined
 
   const { data, error } = await supabase
     .from('products')
@@ -118,7 +131,10 @@ export async function fetchProductById(
   const local = getLocalProductById(id)
   if (local) return withAudience(local)
 
-  if (!supabase) return demoProducts.find((p) => p.id === id)
+  const drive = demoProducts.find((p) => p.id === id)
+  if (drive) return drive
+
+  if (!supabase) return undefined
 
   const { data, error } = await supabase
     .from('products')

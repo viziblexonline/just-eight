@@ -144,12 +144,27 @@ export function ProductDetailPage() {
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <ProductImageZoom
-            images={gallery}
-            activeIndex={activeImage}
-            onSelect={setActiveImage}
-            alt={color ? `${product.name} — ${color}` : product.name}
-          />
+          <div className="space-y-4">
+            <ProductImageZoom
+              images={gallery}
+              activeIndex={activeImage}
+              onSelect={setActiveImage}
+              alt={color ? `${product.name} — ${color}` : product.name}
+            />
+            {product.videos?.length ? (
+              <div className="space-y-3">
+                {product.videos.map((src) => (
+                  <video
+                    key={src}
+                    src={src}
+                    controls
+                    playsInline
+                    className="w-full bg-mist"
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
 
           <div className="sticky-buy">
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-mute">
@@ -203,7 +218,15 @@ export function ProductDetailPage() {
             </div>
 
             <div className="mt-7">
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em]">Size</p>
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em]">Size</p>
+                <Link
+                  to="/size-guide"
+                  className="text-[11px] uppercase tracking-[0.12em] text-mute underline underline-offset-4 hover:text-ink"
+                >
+                  Size guide
+                </Link>
+              </div>
               <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
                 {product.sizes.map((s) => (
                   <button

@@ -24,7 +24,7 @@ import {
   updateLocalProduct,
   upsertLocalProduct,
 } from './localCatalog'
-import { products as demoProducts } from '../data/products'
+import { driveProducts as demoProducts } from '../data/driveProducts'
 
 export interface AdminProductInput {
   name: string

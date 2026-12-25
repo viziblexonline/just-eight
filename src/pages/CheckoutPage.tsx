@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../hooks/useCart'
 import { formatPrice } from '../lib/format'
-import { writeStorage } from '../lib/storage'
+import { readStorage, writeStorage } from '../lib/storage'
 import { recordSale } from '../lib/sales'
 import type { CheckoutFormData, OrderSummary } from '../types'
 import { Button } from '../components/ui/Button'
@@ -12,6 +12,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 type FormErrors = Partial<Record<keyof CheckoutFormData, string>>
 
 const ORDER_KEY = 'just-eight-last-order'
+const ORDERS_KEY = 'just-eight-orders'
 
 export function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart()
@@ -68,6 +69,8 @@ export function CheckoutPage() {
       createdAt: new Date().toISOString(),
     }
     writeStorage(ORDER_KEY, order)
+    const history = readStorage<OrderSummary[]>(ORDERS_KEY, [])
+    writeStorage(ORDERS_KEY, [order, ...history].slice(0, 20))
     recordSale(order)
     clearCart()
     navigate(`/order-confirmation/${order.id}`, { replace: true })

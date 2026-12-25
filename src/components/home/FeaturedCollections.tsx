@@ -4,19 +4,19 @@ import { Reveal } from '../ui/Reveal'
 const collections = [
   {
     title: 'Men',
-    to: '/shop?audience=men',
+    to: '/men',
     image:
       'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=1200&q=80',
   },
   {
     title: 'Women',
-    to: '/shop?audience=women',
+    to: '/women',
     image:
       'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80',
   },
   {
     title: 'Kids',
-    to: '/shop?audience=kids',
+    to: '/kids',
     image:
       'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=1200&q=80',
   },

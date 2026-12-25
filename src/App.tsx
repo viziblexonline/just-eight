@@ -7,6 +7,14 @@ import { Layout } from './components/layout/Layout'
 import { AdminLayout } from './components/admin/AdminLayout'
 import { HomePage } from './pages/HomePage'
 import { ShopPage } from './pages/ShopPage'
+import {
+  AudiencePage,
+  CollectionsPage,
+  NewArrivalsPage,
+  SalePage,
+} from './pages/ListingPages'
+import { SizeGuidePage } from './pages/SizeGuidePage'
+import { TrackOrderPage } from './pages/TrackOrderPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
 import { CartPage } from './pages/CartPage'
 import { WishlistPage } from './pages/WishlistPage'
@@ -43,6 +51,14 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route index element={<HomePage />} />
                 <Route path="shop" element={<ShopPage />} />
+                <Route path="men" element={<AudiencePage audience="men" />} />
+                <Route path="women" element={<AudiencePage audience="women" />} />
+                <Route path="kids" element={<AudiencePage audience="kids" />} />
+                <Route path="new-arrivals" element={<NewArrivalsPage />} />
+                <Route path="collections" element={<CollectionsPage />} />
+                <Route path="sale" element={<SalePage />} />
+                <Route path="size-guide" element={<SizeGuidePage />} />
+                <Route path="track-order" element={<TrackOrderPage />} />
                 <Route path="product/:slug" element={<ProductDetailPage />} />
                 <Route path="cart" element={<CartPage />} />
                 <Route path="wishlist" element={<WishlistPage />} />

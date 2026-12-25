@@ -61,6 +61,15 @@ export function AccountPage() {
           <Link to="/shop">
             <Button>Continue shopping</Button>
           </Link>
+          <Link to="/wishlist">
+            <Button variant="outline">Wishlist</Button>
+          </Link>
+          <Link to="/track-order">
+            <Button variant="outline">Track order</Button>
+          </Link>
+          <Link to="/size-guide">
+            <Button variant="outline">Size guide</Button>
+          </Link>
           {isAdmin || user.isAdmin ? (
             <>
               <Link to="/admin">

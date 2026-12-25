@@ -18,7 +18,7 @@ const FALLBACK = [
       'https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=1800&q=80',
     eyebrow: 'Men',
     title: 'THE MENSWEAR EDIT',
-    cta: { to: '/shop?audience=men', label: 'Shop men' },
+    cta: { to: '/men', label: 'Shop men' },
   },
   {
     id: 'f3',
@@ -26,7 +26,7 @@ const FALLBACK = [
       'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1800&q=80',
     eyebrow: 'Women',
     title: 'THE WOMENSWEAR EDIT',
-    cta: { to: '/shop?audience=women', label: 'Shop women' },
+    cta: { to: '/women', label: 'Shop women' },
   },
 ]
 
@@ -60,10 +60,10 @@ export function Hero() {
         cta: {
           to:
             i === 1
-              ? '/shop?sort=newest'
+              ? '/new-arrivals'
               : i === 2
                 ? '/shop?sort=popularity'
-                : '/shop',
+                : '/collections',
           label: 'Shop now',
         },
       }))

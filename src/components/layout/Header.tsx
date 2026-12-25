@@ -12,44 +12,49 @@ const mega = [
   {
     id: 'men',
     label: 'Men',
-    to: '/shop?audience=men',
+    to: '/men',
     links: [
-      { to: '/shop?audience=men', label: 'All Men' },
-      { to: '/shop?audience=men&category=t-shirts', label: 'T-Shirts' },
-      { to: '/shop?audience=men&category=hoodies', label: 'Hoodies' },
+      { to: '/men', label: 'All Men' },
+      { to: '/shop?audience=men&category=shirts', label: 'Shirts' },
+      { to: '/shop?audience=men&category=trousers', label: 'Trousers' },
       { to: '/shop?audience=men&category=jackets', label: 'Jackets' },
-      { to: '/shop?audience=men&category=sportswear', label: 'Sportswear' },
+      { to: '/shop?audience=men&category=gloves', label: 'Gloves' },
+      { to: '/shop?audience=men&category=caps', label: 'Caps' },
+      { to: '/shop?audience=men&category=belts', label: 'Belts' },
+      { to: '/shop?audience=men&category=socks', label: 'Socks' },
     ],
   },
   {
     id: 'women',
     label: 'Women',
-    to: '/shop?audience=women',
+    to: '/women',
     links: [
-      { to: '/shop?audience=women', label: 'All Women' },
-      { to: '/shop?audience=women&category=t-shirts', label: 'T-Shirts' },
-      { to: '/shop?audience=women&category=hoodies', label: 'Hoodies' },
-      { to: '/shop?audience=women&category=jackets', label: 'Jackets' },
-      { to: '/shop?audience=women&category=accessories', label: 'Accessories' },
+      { to: '/women', label: 'All Women' },
+      { to: '/shop?audience=women&category=hoodies', label: 'Ponchos' },
+      { to: '/shop?audience=women&category=jeans', label: 'Jeans' },
+      { to: '/shop?audience=women&category=leggings', label: 'Leggings' },
+      { to: '/shop?audience=women&category=night-suits', label: 'Night Suits' },
+      { to: '/shop?audience=women&category=gloves', label: 'Gloves' },
     ],
   },
   {
     id: 'kids',
     label: 'Kids',
-    to: '/shop?audience=kids',
+    to: '/kids',
     links: [
-      { to: '/shop?audience=kids', label: 'All Kids' },
-      { to: '/shop?audience=kids&category=t-shirts', label: 'T-Shirts' },
-      { to: '/shop?audience=kids&category=hoodies', label: 'Hoodies' },
-      { to: '/shop?audience=kids&category=tracksuits', label: 'Tracksuits' },
+      { to: '/kids', label: 'All Kids' },
+      { to: '/shop?audience=kids&category=shirts', label: 'Shirts' },
+      { to: '/shop?audience=kids&category=jackets', label: 'Jackets' },
+      { to: '/shop?audience=kids&category=caps', label: 'Caps' },
+      { to: '/shop?audience=kids&category=gloves', label: 'Gloves' },
     ],
   },
 ]
 
 const simpleLinks = [
-  { to: '/shop?sort=newest', label: 'New Arrivals' },
-  { to: '/shop', label: 'Collections' },
-  { to: '/shop?sort=popularity', label: 'Sale' },
+  { to: '/new-arrivals', label: 'New Arrivals' },
+  { to: '/collections', label: 'Collections' },
+  { to: '/sale', label: 'Sale' },
 ]
 
 export function Header() {

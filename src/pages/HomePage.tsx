@@ -50,7 +50,7 @@ export function HomePage() {
         <ProductRail
           title="New arrivals"
           products={newShown}
-          viewAllTo="/shop?sort=newest"
+          viewAllTo="/new-arrivals"
         />
       )}
       <FeaturedCollections />

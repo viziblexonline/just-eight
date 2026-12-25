@@ -65,6 +65,7 @@ export function ShopPage() {
   const categoryParam = params.get('category')
   const audienceParam = params.get('audience')
   const sort = (params.get('sort') as SortOption) || 'newest'
+  const saleOnly = params.get('sale') === '1'
   const minPrice = readPriceParam(params.get('min'))
   const maxPrice = readPriceParam(params.get('max'))
   const selectedSizes = params.getAll('size')
@@ -115,6 +116,9 @@ export function ShopPage() {
     if (categoryParam === 'new') {
       list = list.filter((p) => p.newArrival)
     }
+    if (saleOnly) {
+      list = list.filter((p) => typeof p.salePrice === 'number')
+    }
     return list
   }, [
     filter,
@@ -127,6 +131,7 @@ export function ShopPage() {
     selectedColors,
     sort,
     categoryParam,
+    saleOnly,
   ])
 
   const currentFilterKey = [
@@ -138,6 +143,7 @@ export function ShopPage() {
     maxPrice,
     selectedSizes.join(','),
     selectedColors.join(','),
+    saleOnly ? 'sale' : '',
   ].join('|')
 
   const activePage = currentFilterKey === filterKey ? page : 1
@@ -192,9 +198,11 @@ export function ShopPage() {
 
   const heading =
     audienceMeta?.label ??
-    (categoryParam === 'new'
-      ? 'New Arrivals'
-      : categories.find((item) => item.id === categoryParam)?.name) ??
+    (saleOnly
+      ? 'Sale'
+      : categoryParam === 'new'
+        ? 'New Arrivals'
+        : categories.find((item) => item.id === categoryParam)?.name) ??
     'All Products'
   const priceMin = minPrice ?? bounds.min
   const priceMax = maxPrice ?? bounds.max
