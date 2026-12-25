@@ -6,6 +6,8 @@ import {
   type TouchEvent,
 } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { preloadImage } from '../../lib/images'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 const ZOOM = 2.35
 const SWIPE_THRESHOLD = 42
@@ -32,6 +34,10 @@ export function ProductImageZoom({
   useEffect(() => {
     setHovering(false)
     setOrigin({ x: 50, y: 50 })
+    const next = images[(activeIndex + 1) % Math.max(images.length, 1)]
+    const prev = images[(activeIndex - 1 + images.length) % Math.max(images.length, 1)]
+    if (next) preloadImage(next, 'detail')
+    if (prev) preloadImage(prev, 'detail')
   }, [activeIndex, images])
 
   function updateOrigin(clientX: number, clientY: number) {
@@ -103,7 +109,12 @@ export function ProductImageZoom({
                 : 'border-transparent opacity-70 hover:opacity-100',
             ].join(' ')}
           >
-            <img src={img} alt="" className="h-full w-full object-cover" />
+            <OptimizedImage
+              src={img}
+              alt=""
+              role="thumb"
+              className="h-full w-full object-cover"
+            />
             {i === activeIndex ? (
               <span className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" />
             ) : null}
@@ -131,10 +142,12 @@ export function ProductImageZoom({
           }}
         >
           {src ? (
-            <img
+            <OptimizedImage
               key={src}
               src={src}
               alt={alt}
+              role="detail"
+              priority
               draggable={false}
               className="animate-image-swap h-full w-full object-contain object-center will-change-transform"
               style={{

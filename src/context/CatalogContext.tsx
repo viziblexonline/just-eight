@@ -15,6 +15,8 @@ import {
   fetchProducts,
   filterProductList,
   getEffectivePrice,
+  getFallbackCategories,
+  getFallbackProducts,
 } from '../services/catalog'
 import type { ProductFilters } from '../lib/products'
 import type { Category, Product } from '../types'
@@ -38,13 +40,14 @@ interface CatalogContextValue {
 const CatalogContext = createContext<CatalogContextValue | null>(null)
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
+  const [products, setProducts] = useState<Product[]>(() => getFallbackProducts())
+  const [categories, setCategories] = useState<Category[]>(() =>
+    getFallbackCategories(),
+  )
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
-    setLoading(true)
     setError(null)
     try {
       const [nextProducts, nextCategories] = await Promise.all([

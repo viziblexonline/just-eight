@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
+import { OptimizedImage } from '../components/ui/OptimizedImage'
 
 export function AboutPage() {
   return (
     <div>
       <section className="relative min-h-[50vh] overflow-hidden bg-ink text-snow">
-        <img
+        <OptimizedImage
           src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1800&q=80"
           alt="JUST EIGHT atelier atmosphere"
+          role="hero"
+          priority
           className="absolute inset-0 h-full w-full object-cover opacity-45"
         />
         <div className="absolute inset-0 bg-ink/50" />

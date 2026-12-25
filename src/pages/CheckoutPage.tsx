@@ -8,6 +8,7 @@ import type { CheckoutFormData, OrderSummary } from '../types'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { EmptyState } from '../components/ui/EmptyState'
+import { OptimizedImage } from '../components/ui/OptimizedImage'
 
 type FormErrors = Partial<Record<keyof CheckoutFormData, string>>
 
@@ -230,9 +231,10 @@ export function CheckoutPage() {
                 key={`${item.productId}-${item.size}-${item.color}`}
                 className="flex gap-3 text-sm"
               >
-                <img
+                <OptimizedImage
                   src={item.image}
                   alt=""
+                  role="thumb"
                   className="h-16 w-12 object-cover"
                 />
                 <div className="flex-1">

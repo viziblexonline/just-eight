@@ -3,6 +3,7 @@ import type { Audience } from '../../types'
 import { useCatalog } from '../../context/CatalogContext'
 import { ProductGrid } from '../product/ProductGrid'
 import { Reveal } from '../ui/Reveal'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 const groups: {
   id: Audience
@@ -66,9 +67,10 @@ export function AudienceSections() {
                     to={`/shop?audience=${group.id}`}
                     className="group relative aspect-[4/5] overflow-hidden bg-mist lg:aspect-auto lg:min-h-[440px]"
                   >
-                    <img
+                    <OptimizedImage
                       src={group.image}
                       alt=""
+                      role="detail"
                       className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
                     />
                     <div className="absolute inset-0 bg-navy/25 transition-colors duration-500 group-hover:bg-navy/40" />

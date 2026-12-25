@@ -1,12 +1,14 @@
-import { useState, type CSSProperties, type MouseEvent } from 'react'
+import { memo, useState, type CSSProperties, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import { getEffectivePrice } from '../../data/products'
 import { formatPrice } from '../../lib/format'
+import { preloadImage } from '../../lib/images'
 import { useInView } from '../../hooks/useInView'
 import { useCatalog } from '../../context/CatalogContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useCart } from '../../hooks/useCart'
+import { OptimizedImage } from '../ui/OptimizedImage'
 import type { Product } from '../../types'
 
 interface ProductCardProps {
@@ -14,7 +16,10 @@ interface ProductCardProps {
   index?: number
 }
 
-export function ProductCard({ product, index = 0 }: ProductCardProps) {
+export const ProductCard = memo(function ProductCard({
+  product,
+  index = 0,
+}: ProductCardProps) {
   const price = getEffectivePrice(product)
   const onSale = typeof product.salePrice === 'number'
   const discount =
@@ -26,8 +31,22 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
   const { has, toggle } = useWishlist()
   const { addItem } = useCart()
   const [quickMsg, setQuickMsg] = useState<string | null>(null)
+  const [hoverReady, setHoverReady] = useState(false)
+  const [opening, setOpening] = useState(false)
   const wished = has(product.id)
   const hoverImage = product.images[1] ?? product.images[0]
+  const priority = index < 4
+
+  function warmProduct() {
+    setHoverReady(true)
+    preloadImage(product.images[0], 'detail')
+    if (hoverImage) preloadImage(hoverImage, 'card')
+  }
+
+  function openProduct() {
+    setOpening(true)
+    preloadImage(product.images[0], 'detail')
+  }
 
   function quickAdd(e: MouseEvent) {
     e.preventDefault()
@@ -50,18 +69,29 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
   return (
     <article
       ref={ref}
-      className={['group reveal reveal-up', inView ? 'is-visible' : '']
+      className={[
+        'group reveal reveal-up product-card',
+        inView ? 'is-visible' : '',
+        opening ? 'is-opening' : '',
+      ]
         .filter(Boolean)
         .join(' ')}
-      style={{ '--reveal-delay': `${Math.min(index, 8) * 50}ms` } as CSSProperties}
+      style={{ '--reveal-delay': `${Math.min(index, 8) * 55}ms` } as CSSProperties}
+      onMouseEnter={warmProduct}
+      onFocus={warmProduct}
     >
       <div className="relative">
-        <Link to={`/product/${product.slug}`} className="block">
+        <Link
+          to={`/product/${product.slug}`}
+          className="block"
+          onClick={openProduct}
+        >
           <div className="relative aspect-[3/4] overflow-hidden bg-mist">
-            <img
+            <OptimizedImage
               src={product.images[0]}
               alt={product.name}
-              loading="lazy"
+              role="card"
+              priority={priority}
               className={[
                 'absolute inset-0 h-full w-full object-cover transition-all duration-700',
                 hoverImage !== product.images[0]
@@ -69,11 +99,11 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
                   : 'group-hover:scale-105',
               ].join(' ')}
             />
-            {hoverImage !== product.images[0] ? (
-              <img
+            {hoverReady && hoverImage !== product.images[0] ? (
+              <OptimizedImage
                 src={hoverImage}
                 alt=""
-                loading="lazy"
+                role="card"
                 className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
               />
             ) : null}
@@ -125,7 +155,11 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
         </button>
       </div>
 
-      <Link to={`/product/${product.slug}`} className="mt-3 block space-y-1.5">
+      <Link
+        to={`/product/${product.slug}`}
+        className="mt-3 block space-y-1.5"
+        onClick={openProduct}
+      >
         <p className="text-[10px] uppercase tracking-[0.14em] text-mute">
           {getCategoryName(product.category)}
         </p>
@@ -154,4 +188,4 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       </Link>
     </article>
   )
-}
+})

@@ -5,6 +5,7 @@ import { formatPrice } from '../lib/format'
 import { QuantitySelector } from '../components/ui/QuantitySelector'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
+import { OptimizedImage } from '../components/ui/OptimizedImage'
 
 export function CartPage() {
   const { items, subtotal, updateQuantity, removeItem } = useCart()
@@ -40,7 +41,12 @@ export function CartPage() {
                   to={`/product/${item.slug}`}
                   className="aspect-[3/4] overflow-hidden bg-mist"
                 >
-                  <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                  <OptimizedImage
+                    src={item.image}
+                    alt={item.name}
+                    role="thumb"
+                    className="h-full w-full object-cover"
+                  />
                 </Link>
                 <div>
                   <Link

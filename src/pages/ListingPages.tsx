@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { ProductGrid } from '../components/product/ProductGrid'
 import { EmptyState } from '../components/ui/EmptyState'
+import { OptimizedImage } from '../components/ui/OptimizedImage'
 import type { Audience } from '../types'
 
 function ListingShell({
@@ -120,9 +121,11 @@ export function AudiencePage({ audience }: { audience: Audience }) {
   return (
     <div>
       <div className="relative h-[42vh] min-h-[280px] overflow-hidden bg-navy">
-        <img
+        <OptimizedImage
           src={meta.image}
           alt=""
+          role="hero"
+          priority
           className="h-full w-full object-cover opacity-70"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/80 to-transparent" />
@@ -218,11 +221,11 @@ export function CollectionsPage() {
             to={`/shop?category=${c.id}`}
             className="group relative aspect-[3/4] overflow-hidden bg-mist"
           >
-            <img
+            <OptimizedImage
               src={c.image}
               alt={c.name}
+              role="card"
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
             />
             <div className="absolute inset-0 bg-black/25" />
             <p className="absolute inset-x-0 bottom-0 p-4 text-sm uppercase tracking-[0.16em] text-snow">

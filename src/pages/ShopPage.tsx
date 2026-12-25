@@ -7,6 +7,7 @@ import { ProductGrid } from '../components/product/ProductGrid'
 import { formatPrice } from '../lib/format'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
+import { OptimizedImage } from '../components/ui/OptimizedImage'
 
 const AUDIENCES: { id: Audience; label: string; blurb: string; image: string }[] = [
   {
@@ -353,9 +354,11 @@ export function ShopPage() {
     <div className="pb-16 md:pb-24">
       {audienceMeta ? (
         <section className="relative isolate overflow-hidden">
-          <img
+          <OptimizedImage
             src={audienceMeta.image}
             alt=""
+            role="hero"
+            priority
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-black/40" />
@@ -542,9 +545,10 @@ export function ShopPage() {
               to={`/shop?audience=${audience.id}`}
               className="group relative aspect-[16/10] overflow-hidden bg-mist"
             >
-              <img
+              <OptimizedImage
                 src={audience.image}
                 alt=""
+                role="card"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-navy-deep/50 transition-colors group-hover:bg-navy-deep/60" />

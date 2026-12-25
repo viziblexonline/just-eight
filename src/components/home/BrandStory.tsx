@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom'
 import { Reveal } from '../ui/Reveal'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 export function BrandStory() {
   return (
     <section className="py-16 md:py-24">
       <div className="container-je grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <Reveal variant="left" className="relative aspect-[4/5] overflow-hidden bg-mist">
-          <img
+          <OptimizedImage
             src="https://images.unsplash.com/photo-1558171813-4c088753af8f?auto=format&fit=crop&w=1200&q=80"
             alt="JUST EIGHT"
+            role="detail"
             className="h-full w-full object-cover"
           />
         </Reveal>

@@ -13,6 +13,7 @@ import { getEffectivePrice } from '../../data/products'
 import { formatPrice } from '../../lib/format'
 import { useCatalog } from '../../context/CatalogContext'
 import type { Product } from '../../types'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 const MAX_RESULTS = 5
 
@@ -198,9 +199,10 @@ export function SearchBox() {
                           onMouseEnter={() => setActiveIndex(index)}
                           onClick={() => goToProduct(product.slug)}
                         >
-                          <img
+                          <OptimizedImage
                             src={product.images[0]}
                             alt=""
+                            role="thumb"
                             className="h-10 w-8 shrink-0 bg-mist object-cover"
                           />
                           <span className="min-w-0 flex-1">

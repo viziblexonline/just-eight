@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCatalog } from '../../context/CatalogContext'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 const FALLBACK = [
   {
@@ -121,15 +122,16 @@ export function Hero() {
           ].join(' ')}
           aria-hidden={index !== active}
         >
-          <img
+          <OptimizedImage
             src={slide.image}
             alt=""
+            role="hero"
+            priority={index === 0}
             className={[
               'h-full w-full object-cover object-center',
               index === active ? 'animate-ken' : '',
             ].join(' ')}
             draggable={false}
-            loading={index === 0 ? 'eager' : 'lazy'}
           />
         </div>
       ))}

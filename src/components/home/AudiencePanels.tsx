@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Reveal } from '../ui/Reveal'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 const panels = [
   {
@@ -117,9 +118,11 @@ export function AudiencePanels() {
                   ].join(' ')}
                   aria-hidden={!isActive}
                 >
-                  <img
+                  <OptimizedImage
                     src={panel.image}
                     alt=""
+                    role="hero"
+                    priority={index === 0}
                     className={[
                       'h-full w-full object-cover',
                       isActive ? 'animate-ken' : '',
@@ -196,9 +199,10 @@ export function AudiencePanels() {
                   index === active ? 'border-accent' : 'border-white/10 opacity-70 hover:opacity-100',
                 ].join(' ')}
               >
-                <img
+                <OptimizedImage
                   src={panel.image}
                   alt=""
+                  role="card"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-navy-deep/45" />

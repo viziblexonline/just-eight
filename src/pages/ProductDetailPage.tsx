@@ -13,6 +13,7 @@ import { QuantitySelector } from '../components/ui/QuantitySelector'
 import { ProductRail } from '../components/home/ProductRail'
 import { ProductImageZoom } from '../components/product/ProductImageZoom'
 import { EmptyState } from '../components/ui/EmptyState'
+import { Reveal } from '../components/ui/Reveal'
 
 export function ProductDetailPage() {
   const { slug } = useParams()
@@ -129,9 +130,9 @@ export function ProductDetailPage() {
   }
 
   return (
-    <div className="animate-fade-up pb-16 md:pb-24">
+    <div className="pdp-enter pb-16 md:pb-24">
       <div className="container-je pt-6 md:pt-10">
-        <nav className="mb-8 flex flex-wrap items-center gap-x-2 text-[10px] uppercase tracking-[0.16em] text-mute">
+        <nav className="pdp-crumb mb-8 flex flex-wrap items-center gap-x-2 text-[10px] uppercase tracking-[0.16em] text-mute">
           <Link to="/shop" className="hover:text-ink">
             Shop
           </Link>
@@ -144,7 +145,7 @@ export function ProductDetailPage() {
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div className="space-y-4">
+          <div className="pdp-gallery space-y-4">
             <ProductImageZoom
               images={gallery}
               activeIndex={activeImage}
@@ -166,7 +167,7 @@ export function ProductDetailPage() {
             ) : null}
           </div>
 
-          <div className="sticky-buy">
+          <div className="sticky-buy pdp-info">
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-mute">
               {getCategoryName(product.category)}
               {product.isDemo ? ' · Demo' : ''}
@@ -341,13 +342,13 @@ export function ProductDetailPage() {
       </div>
 
       {related.length > 0 ? (
-        <div className="mt-10 border-t border-line md:mt-16">
+        <Reveal className="mt-10 border-t border-line md:mt-16">
           <ProductRail
             title="You may also like"
             products={related}
             viewAllTo={`/shop?category=${product.category}`}
           />
-        </div>
+        </Reveal>
       ) : null}
     </div>
   )

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Reveal } from '../ui/Reveal'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 const collections = [
   {
@@ -38,11 +39,11 @@ export function FeaturedCollections() {
                 to={c.to}
                 className="group relative block aspect-[3/4] overflow-hidden bg-mist"
               >
-                <img
+                <OptimizedImage
                   src={c.image}
                   alt=""
+                  role="card"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  loading="lazy"
                 />
                 <div className="absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/40" />
                 <div className="absolute inset-0 flex flex-col items-center justify-end p-8">

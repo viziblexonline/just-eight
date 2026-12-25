@@ -145,7 +145,83 @@
   }
 
   .animate-image-swap {
-    animation: image-swap 0.4s var(--ease-out-expo) both;
+    animation: image-swap 0.55s var(--ease-out-expo) both;
+  }
+
+  .img-fade:not(.is-loaded) {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+
+  .img-fade {
+    transition:
+      opacity 0.55s var(--ease-out-expo),
+      transform 0.7s var(--ease-out-expo);
+  }
+
+  .page-enter {
+    animation: page-enter 0.72s var(--ease-out-expo) both;
+  }
+
+  .route-curtain {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background:
+      linear-gradient(180deg, rgb(11 28 54 / 0.92), rgb(7 19 37 / 0.96));
+    animation: route-curtain 0.72s var(--ease-out-expo) both;
+  }
+
+  .route-fallback {
+    display: grid;
+    min-height: 40vh;
+    place-items: center;
+    gap: 0.75rem;
+    color: var(--color-mute);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .route-fallback-bar {
+    display: block;
+    height: 2px;
+    width: 7rem;
+    overflow: hidden;
+    background: var(--color-line);
+  }
+
+  .route-fallback-bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 40%;
+    background: var(--color-accent);
+    animation: fallback-slide 0.9s var(--ease-out-soft) infinite;
+  }
+
+  .product-card {
+    transition:
+      transform 0.45s var(--ease-out-expo),
+      opacity 0.45s var(--ease-out-expo);
+  }
+
+  .product-card.is-opening {
+    transform: scale(0.97);
+    opacity: 0.72;
+  }
+
+  .pdp-enter .pdp-crumb {
+    animation: fade-up 0.55s var(--ease-out-expo) both;
+  }
+
+  .pdp-gallery {
+    animation: pdp-gallery 0.8s var(--ease-out-expo) both;
+  }
+
+  .pdp-info {
+    animation: pdp-info 0.8s var(--ease-out-expo) 0.08s both;
   }
 
   .animate-press:active {
@@ -311,9 +387,66 @@
 @keyframes image-swap {
   from {
     opacity: 0;
+    transform: scale(1.03);
   }
   to {
     opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes route-curtain {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8%);
+  }
+}
+
+@keyframes fallback-slide {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(280%);
+  }
+}
+
+@keyframes pdp-gallery {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pdp-info {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -327,11 +460,23 @@
   .animate-scale-in,
   .animate-ken,
   .animate-image-swap,
+  .page-enter,
+  .route-curtain,
+  .pdp-gallery,
+  .pdp-info,
+  .pdp-crumb,
+  .img-fade,
   .reveal,
-  .interactive {
+  .interactive,
+  .product-card {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+  }
+
+  .route-curtain {
+    display: none !important;
   }
 }

@@ -75,28 +75,67 @@ function mergeLocalCategories(base: Category[]): Category[] {
   ]
 }
 
+const REMOTE_TIMEOUT_MS = 2200
+
+function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error('Catalog request timed out'))
+    }, ms)
+    Promise.resolve(promise).then(
+      (value) => {
+        window.clearTimeout(timer)
+        resolve(value)
+      },
+      (error: unknown) => {
+        window.clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
+export function getFallbackProducts(): Product[] {
+  return mergeLocalCatalog(demoProducts)
+}
+
+export function getFallbackCategories(): Category[] {
+  return mergeLocalCategories(demoCategories)
+}
+
 export async function fetchProducts(): Promise<Product[]> {
-  if (!supabase) return mergeLocalCatalog(demoProducts)
+  if (!supabase) return getFallbackProducts()
 
-  const { data, error } = await supabase
-    .from('products')
-    .select(productSelect)
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+  try {
+    const { data, error } = await withTimeout(
+      supabase
+        .from('products')
+        .select(productSelect)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false }),
+      REMOTE_TIMEOUT_MS,
+    )
 
-  if (error || !data?.length) {
-    if (error) console.warn('[catalog] products fallback:', error.message)
-    return mergeLocalCatalog(demoProducts)
+    if (error || !data?.length) {
+      if (error) console.warn('[catalog] products fallback:', error.message)
+      return getFallbackProducts()
+    }
+
+    const remote = (data as DbProduct[])
+      .map(mapProduct)
+      .filter((product) => !product.isDemo)
+    const remoteSlugs = new Set(remote.map((product) => product.slug))
+    return mergeLocalCatalog([
+      ...demoProducts.filter((product) => !remoteSlugs.has(product.slug)),
+      ...remote,
+    ])
+  } catch (error) {
+    console.warn(
+      '[catalog] products fallback:',
+      error instanceof Error ? error.message : error,
+    )
+    return getFallbackProducts()
   }
-
-  const remote = (data as DbProduct[])
-    .map(mapProduct)
-    .filter((product) => !product.isDemo)
-  const remoteSlugs = new Set(remote.map((product) => product.slug))
-  return mergeLocalCatalog([
-    ...demoProducts.filter((product) => !remoteSlugs.has(product.slug)),
-    ...remote,
-  ])
 }
 
 export async function fetchProductBySlug(
@@ -147,19 +186,27 @@ export async function fetchProductById(
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  if (!supabase) return mergeLocalCategories(demoCategories)
+  if (!supabase) return getFallbackCategories()
 
-  const { data, error } = await supabase
-    .from('categories')
-    .select('*')
-    .order('sort_order', { ascending: true })
+  try {
+    const { data, error } = await withTimeout(
+      supabase.from('categories').select('*').order('sort_order', { ascending: true }),
+      REMOTE_TIMEOUT_MS,
+    )
 
-  if (error || !data?.length) {
-    if (error) console.warn('[catalog] categories fallback:', error.message)
-    return mergeLocalCategories(demoCategories)
+    if (error || !data?.length) {
+      if (error) console.warn('[catalog] categories fallback:', error.message)
+      return getFallbackCategories()
+    }
+
+    return mergeLocalCategories((data as DbCategory[]).map(mapCategory))
+  } catch (error) {
+    console.warn(
+      '[catalog] categories fallback:',
+      error instanceof Error ? error.message : error,
+    )
+    return getFallbackCategories()
   }
-
-  return mergeLocalCategories((data as DbCategory[]).map(mapCategory))
 }
 
 export function filterProductList(

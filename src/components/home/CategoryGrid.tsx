@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCatalog } from '../../context/CatalogContext'
 import { useInView } from '../../hooks/useInView'
 import { Reveal } from '../ui/Reveal'
+import { OptimizedImage } from '../ui/OptimizedImage'
 
 export function CategoryGrid() {
   const { categories } = useCatalog()
@@ -31,11 +32,11 @@ export function CategoryGrid() {
                 .join(' ')}
               style={{ '--reveal-delay': `${index * 60}ms` } as CSSProperties}
             >
-              <img
+              <OptimizedImage
                 src={category.image}
                 alt={category.name}
+                role="card"
                 className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                loading="lazy"
               />
               <div className="absolute inset-0 bg-black/20 transition-colors duration-500 group-hover:bg-black/35" />
               <div className="absolute inset-x-0 bottom-0 p-4 md:p-6">
